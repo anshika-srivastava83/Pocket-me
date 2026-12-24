@@ -9,6 +9,7 @@ import Drawer from './Drawer';
 import ChatSidebar from './ChatSidebar';
 import Thinking from './thinking';
 import Settings from './settings';
+import ResetPassword from './ResetPassword';
 import { fileToAttachment, buildMessage, UserMessage } from './attachments';
 import { CardsSkeleton, ChatSkeleton, PageLoader } from './skeleton';
  
@@ -73,6 +74,7 @@ function App() {
   // Login state
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [recovering, setRecovering] = useState(() => window.location.hash.includes('type=recovery'));
  
   // Spaces state
   const [spaces, setSpaces] = useState([]);
@@ -146,8 +148,9 @@ function App() {
       setSession(data.session);
       setAuthLoading(false);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
       setSession(newSession);
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true);
     });
     return () => listener.subscription.unsubscribe();
   }, []);
@@ -631,10 +634,12 @@ function App() {
   if (authLoading) {
     return <PageLoader />;
   }
-  if (!session) {
+    if (!session) {
     return <Login />;
   }
- 
+  if (recovering) {
+    return <ResetPassword onDone={() => setRecovering(false)} />;
+  }
   const inReminders = activeSpace?.name === 'Reminders';
  
   return (

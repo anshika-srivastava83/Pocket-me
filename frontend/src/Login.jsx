@@ -25,7 +25,21 @@ function Login() {
     setBusy(false);
   };
 
-    return (
+    const forgotPassword = async () => {
+    if (!email) {
+      setMessage('Type your email above first, then tap Forgot password.');
+      return;
+    }
+    setBusy(true);
+    setMessage('');
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin
+    });
+    setMessage(error ? error.message : 'If that email has an account, a reset link is on its way. Check spam too.');
+    setBusy(false);
+  };
+
+  return (
     <div className="flex min-h-screen items-center justify-center bg-surface p-4">
       <form onSubmit={handleSubmit} className="nb-panel w-full max-w-sm space-y-4 p-6">
         <h1 className="font-mono text-xl font-bold uppercase tracking-wider">Pocket Me</h1>
@@ -54,6 +68,12 @@ function Login() {
         <button type="submit" disabled={busy} className="nb-btn nb-btn-accent w-full">
           {busy ? 'Please wait' : isSignup ? 'Sign up' : 'Log in'}
         </button>
+
+        {!isSignup && (
+          <button type="button" onClick={forgotPassword} disabled={busy} className="nb-link w-full text-center">
+            Forgot password?
+          </button>
+        )}
 
         <button
           type="button"
